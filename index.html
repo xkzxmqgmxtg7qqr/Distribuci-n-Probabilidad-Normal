@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribución Normal en Biotecnología - Aplicación Interactiva</title>
+    
+    <!-- MathJax para renderizar LaTeX -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #16a085;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --biotech-color: #8e44ad;
+            --bg-color: #ecf0f1;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --border-color: #bdc3c7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 30px 20px;
+            margin-bottom: 30px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px 25px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--primary-color);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-button.active {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: var(--bg-color);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        input[type="number"],
+        input[type="text"],
+        select {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+            width: 100%;
+        }
+
+        input[type="number"]:focus,
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        button {
+            padding: 12px 30px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        button:hover {
+            background: #138d75;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .formula-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .theory-section {
+            margin: 30px 0;
+        }
+
+        .theory-section h3 {
+            color: var(--secondary-color);
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .biotech-box {
+            background: linear-gradient(135deg, #8e44ad 0%, #3498db 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            color: #856404;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid var(--success-color);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            color: #155724;
+        }
+
+        .step-by-step {
+            background: #fff;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .step-by-step h4 {
+            color: var(--success-color);
+            margin-bottom: 10px;
+        }
+
+        .example-btn {
+            padding: 10px 20px;
+            background: var(--biotech-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            margin: 5px;
+            width: auto;
+            display: inline-block;
+        }
+
+        .example-btn:hover {
+            background: #6c3483;
+            transform: scale(1.05);
+        }
+
+        .canvas-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        table th,
+        table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        table th {
+            background: var(--secondary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        table tr:hover {
+            background: var(--bg-color);
+        }
+
+        .application-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid var(--biotech-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .application-card h4 {
+            color: var(--biotech-color);
+            margin-bottom: 10px;
+        }
+
+        .stat-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-item {
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .stat-item .label {
+            font-size: 0.9em;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-item .value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+            
+            header h1 {
+                font-size: 1.8em;
+            }
+            
+            .tab-button {
+                min-width: 100%;
+            }
+        }
+
+        .probability-result {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--secondary-color);
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        ul {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+
+        ul li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧬 Distribución Normal en Biotecnología</h1>
+            <p>Aplicación Interactiva - Estadística para Ingeniería en Biotecnología</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="openTab('teoria')">📚 Teoría</button>
+            <button class="tab-button" onclick="openTab('calculadora')">🧮 Calculadora</button>
+            <button class="tab-button" onclick="openTab('aplicaciones')">🔬 Aplicaciones</button>
+            <button class="tab-button" onclick="openTab('visualizacion')">📊 Visualización</button>
+            <button class="tab-button" onclick="openTab('ejemplos')">📝 Ejemplos</button>
+        </div>
+
+        <!-- Tab 1: Teoría -->
+        <div id="teoria" class="tab-content active">
+            <h2 class="section-title">Fundamentos de la Distribución Normal</h2>
+            
+            <div class="theory-section">
+                <h3>¿Qué es la Distribución Normal?</h3>
+                <p>La <strong>distribución normal</strong> (o gaussiana) es la distribución de probabilidad continua más importante en estadística. Describe muchos fenómenos naturales y procesos biotecnológicos.</p>
+                
+                <div class="formula-box">
+                    <p><strong>Función de densidad de probabilidad:</strong></p>
+                    $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}$$
+                    <p>donde:</p>
+                    <ul>
+                        <li>\(\mu\) = media poblacional (centro de la distribución)</li>
+                        <li>\(\sigma\) = desviación estándar (dispersión de los datos)</li>
+                        <li>\(\sigma^2\) = varianza</li>
+                        <li>\(\pi \approx 3.14159\)</li>
+                        <li>\(e \approx 2.71828\) (base del logaritmo natural)</li>
+                    </ul>
+                </div>
+
+                <div class="formula-box">
+                    <p><strong>Notación:</strong></p>
+                    <p>Si una variable aleatoria \(X\) sigue una distribución normal, escribimos:</p>
+                    $$X \sim N(\mu, \sigma^2)$$
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Propiedades de la Distribución Normal</h3>
+                
+                <ul>
+                    <li><strong>Forma de campana:</strong> Simétrica alrededor de la media \(\mu\)</li>
+                    <li><strong>Asintótica:</strong> Las colas se extienden al infinito sin tocar el eje X</li>
+                    <li><strong>Media = Mediana = Moda:</strong> Todas iguales a \(\mu\)</li>
+                    <li><strong>Área total bajo la curva:</strong> Igual a 1 (100% de probabilidad)</li>
+                    <li><strong>Puntos de inflexión:</strong> En \(\mu \pm \sigma\)</li>
+                </ul>
+
+                <div class="biotech-box">
+                    <h4>🧬 Regla Empírica (68-95-99.7)</h4>
+                    <p>Para una distribución normal:</p>
+                    <ul>
+                        <li>≈ 68.27% de los datos están dentro de \(\mu \pm 1\sigma\)</li>
+                        <li>≈ 95.45% de los datos están dentro de \(\mu \pm 2\sigma\)</li>
+                        <li>≈ 99.73% de los datos están dentro de \(\mu \pm 3\sigma\)</li>
+                    </ul>
+                    <p><em>Esta regla es fundamental para el control de calidad en procesos biotecnológicos.</em></p>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Distribución Normal Estándar</h3>
+                
+                <p>La <strong>distribución normal estándar</strong> tiene \(\mu = 0\) y \(\sigma = 1\):</p>
+                
+                <div class="formula-box">
+                    $$Z \sim N(0, 1)$$
+                    $$f(z) = \frac{1}{\sqrt{2\pi}} e^{-\frac{z^2}{2}}$$
+                </div>
+
+                <p><strong>Estandarización (Transformación Z):</strong></p>
+                <div class="formula-box">
+                    $$Z = \frac{X - \mu}{\sigma}$$
+                    <p>Esta transformación convierte cualquier distribución normal en la normal estándar, facilitando el cálculo de probabilidades.</p>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Cálculo de Probabilidades</h3>
+                
+                <div class="formula-box">
+                    <p><strong>Probabilidad de que X esté entre a y b:</strong></p>
+                    $$P(a < X < b) = \int_a^b \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2} dx$$
+                    
+                    <p style="margin-top: 15px;">Usando la transformación Z:</p>
+                    $$P(a < X < b) = P\left(\frac{a-\mu}{\sigma} < Z < \frac{b-\mu}{\sigma}\right) = \Phi\left(\frac{b-\mu}{\sigma}\right) - \Phi\left(\frac{a-\mu}{\sigma}\right)$$
+                    
+                    <p>donde \(\Phi(z)\) es la función de distribución acumulada de la normal estándar.</p>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Importancia en Biotecnología</h3>
+                
+                <div class="biotech-box">
+                    <p>La distribución normal modela numerosos procesos biotecnológicos:</p>
+                    <ul>
+                        <li>📊 <strong>Crecimiento celular:</strong> Densidad óptica, conteo celular</li>
+                        <li>🧪 <strong>Concentraciones:</strong> Proteínas, metabolitos, enzimas</li>
+                        <li>🔬 <strong>Actividad enzimática:</strong> Velocidades de reacción</li>
+                        <li>🏭 <strong>Control de calidad:</strong> Pureza de bioproductos</li>
+                        <li>🧬 <strong>Expresión génica:</strong> Niveles de ARNm</li>
+                        <li>⚗️ <strong>Bioprocessos:</strong> Rendimientos, productividad</li>
+                        <li>📈 <strong>Análisis estadístico:</strong> Errores de medición</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Calculadora -->
+        <div id="calculadora" class="tab-content">
+            <h2 class="section-title">Calculadora de Probabilidades - Distribución Normal</h2>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Parámetros de la Distribución</h3>
+                    
+                    <div class="input-group">
+                        <label>Media poblacional (μ):</label>
+                        <input type="number" id="mu" step="0.01" value="100">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Desviación estándar (σ):</label>
+                        <input type="number" id="sigma" step="0.01" value="15" min="0.01">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Tipo de cálculo:</label>
+                        <select id="tipo-calculo" onchange="actualizarFormulario()">
+                            <option value="menor">P(X < a)</option>
+                            <option value="mayor">P(X > a)</option>
+                            <option value="entre">P(a < X < b)</option>
+                            <option value="percentil">Encontrar percentil</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group" id="grupo-a">
+                        <label id="label-a">Valor de a:</label>
+                        <input type="number" id="valor-a" step="0.01" value="85">
+                    </div>
+
+                    <div class="input-group" id="grupo-b" style="display: none;">
+                        <label>Valor de b:</label>
+                        <input type="number" id="valor-b" step="0.01" value="115">
+                    </div>
+
+                    <div class="input-group" id="grupo-percentil" style="display: none;">
+                        <label>Percentil (0-1 o 0-100%):</label>
+                        <input type="number" id="percentil" step="0.01" value="0.95" min="0" max="1">
+                    </div>
+
+                    <button onclick="calcularProbabilidad()">Calcular</button>
+
+                    <div style="margin-top: 15px;">
+                        <h4 style="margin-bottom: 10px;">Ejemplos Biotecnológicos:</h4>
+                        <button class="example-btn" onclick="cargarEjemplo(1)">Cultivo Celular</button>
+                        <button class="example-btn" onclick="cargarEjemplo(2)">Concentración Proteína</button>
+                        <button class="example-btn" onclick="cargarEjemplo(3)">Actividad Enzimática</button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>Resultados</h3>
+                    <div id="resultados-calc"></div>
+                </div>
+            </div>
+
+            <div class="canvas-container" id="grafico-container" style="display: none;">
+                <canvas id="grafico-normal"></canvas>
+            </div>
+        </div>
+
+        <!-- Tab 3: Aplicaciones en Biotecnología -->
+        <div id="aplicaciones" class="tab-content">
+            <h2 class="section-title">Aplicaciones en Ingeniería en Biotecnología</h2>
+            
+            <div class="application-card">
+                <h4>🦠 1. Control de Cultivos Celulares</h4>
+                <p><strong>Problema:</strong> Monitorear la densidad celular en un biorreactor.</p>
+                <p><strong>Aplicación:</strong> La densidad óptica (DO₆₀₀) sigue una distribución normal durante la fase exponencial.</p>
+                
+                <div class="formula-box">
+                    <p><strong>Ejemplo típico:</strong></p>
+                    <p>DO₆₀₀ \(\sim N(\mu = 0.8, \sigma = 0.1)\)</p>
+                    <p><strong>Pregunta:</strong> ¿Cuál es la probabilidad de que la DO esté entre 0.7 y 0.9?</p>
+                    <p><strong>Interpretación:</strong> Permite establecer límites de control de calidad para el proceso.</p>
+                </div>
+                
+                <div class="biotech-box">
+                    <p><strong>💡 Aplicación práctica:</strong> Si el 95% de las mediciones deben estar entre 0.6 y 1.0, podemos usar la distribución normal para validar que el proceso está bajo control.</p>
+                </div>
+            </div>
+
+            <div class="application-card">
+                <h4>🧪 2. Concentración de Proteínas Recombinantes</h4>
+                <p><strong>Problema:</strong> Verificar la concentración de una proteína terapéutica producida.</p>
+                <p><strong>Aplicación:</strong> Las concentraciones medidas siguen una distribución normal.</p>
+                
+                <div class="formula-box">
+                    <p><strong>Ejemplo típico:</strong></p>
+                    <p>Concentración \(\sim N(\mu = 250 \text{ mg/L}, \sigma = 20 \text{ mg/L})\)</p>
+                    <p><strong>Control de calidad:</strong> ¿Qué porcentaje de lotes tendrá concentración superior a 240 mg/L?</p>
+                </div>
+
+                <div class="success-box">
+                    <p><strong>✅ Importancia:</strong> Garantiza que el producto cumple con las especificaciones de la FDA o agencias regulatorias.</p>
+                </div>
+            </div>
+
+            <div class="application-card">
+                <h4>⚗️ 3. Actividad Enzimática</h4>
+                <p><strong>Problema:</strong> Medir la actividad de enzimas producidas en un bioproceso.</p>
+                <p><strong>Aplicación:</strong> La actividad específica (U/mg) sigue distribución normal.</p>
+                
+                <div class="formula-box">
+                    <p><strong>Ejemplo típico:</strong></p>
+                    <p>Actividad \(\sim N(\mu = 500 \text{ U/mg}, \sigma = 50 \text{ U/mg})\)</p>
+                    <p><strong>Especificación:</strong> La actividad debe ser mayor a 450 U/mg.</p>
+                    <p><strong>Cálculo:</strong> \(P(X > 450) = ?\)</p>
+                </div>
+            </div>
+
+            <div class="application-card">
+                <h4>🧬 4. Análisis de Expresión Génica</h4>
+                <p><strong>Problema:</strong> Cuantificar niveles de expresión de genes mediante qPCR.</p>
+                <p><strong>Aplicación:</strong> Los valores de Ct (threshold cycle) siguen distribución normal.</p>
+                
+                <div class="formula-box">
+                    <p><strong>Ejemplo típico:</strong></p>
+                    <p>Ct \(\sim N(\mu = 25, \sigma = 1.5)\)</p>
+                    <p><strong>Análisis:</strong> Valores fuera de \(\mu \pm 2\sigma\) indican expresión diferencial significativa.</p>
+                </div>
+            </div>
+
+            <div class="application-card">
+                <h4>📊 5. Control de Calidad en Producción de Vacunas</h4>
+                <p><strong>Problema:</strong> Verificar la potencia de lotes de vacunas.</p>
+                <p><strong>Aplicación:</strong> El título viral o concentración de antígeno sigue distribución normal.</p>
+                
+                <div class="formula-box">
+                    <p><strong>Ejemplo típico:</strong></p>
+                    <p>Título \(\sim N(\mu = 10^7 \text{ PFU/mL}, \sigma = 2 \times 10^6 \text{ PFU/mL})\)</p>
+                    <p><strong>Especificación mínima:</strong> \(8 \times 10^6\) PFU/mL</p>
+                    <p><strong>Objetivo:</strong> Calcular el porcentaje de lotes que cumplen la especificación.</p>
+                </div>
+            </div>
+
+            <div class="application-card">
+                <h4>🏭 6. Rendimiento de Bioprocesos</h4>
+                <p><strong>Problema:</strong> Optimizar el rendimiento de producción de biomasa o producto.</p>
+                <p><strong>Aplicación:</strong> El rendimiento (Y_p/s) sigue distribución normal.</p>
+                
+                <div class="formula-box">
+                    <p><strong>Ejemplo típico:</strong></p>
+                    <p>Rendimiento \(\sim N(\mu = 0.45 \text{ g/g}, \sigma = 0.05 \text{ g/g})\)</p>
+                    <p><strong>Análisis:</strong> Determinar intervalos de confianza para el rendimiento esperado.</p>
+                </div>
+            </div>
+
+            <div class="biotech-box">
+                <h3>🎯 Criterios de Aceptación en Biotecnología</h3>
+                <p>En la industria biotecnológica, se utilizan límites basados en la distribución normal:</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Límite</th>
+                            <th>Expresión</th>
+                            <th>Cobertura</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Límite de advertencia</td>
+                            <td>\(\mu \pm 2\sigma\)</td>
+                            <td>95.45%</td>
+                        </tr>
+                        <tr>
+                            <td>Límite de acción</td>
+                            <td>\(\mu \pm 3\sigma\)</td>
+                            <td>99.73%</td>
+                        </tr>
+                        <tr>
+                            <td>Especificación estricta</td>
+                            <td>\(\mu \pm 1.96\sigma\)</td>
+                            <td>95%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 4: Visualización -->
+        <div id="visualizacion" class="tab-content">
+            <h2 class="section-title">Visualización Interactiva de la Distribución Normal</h2>
+            
+            <div class="card">
+                <h3>Parámetros de Visualización</h3>
+                
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>Media (μ):</label>
+                        <input type="number" id="mu-visual" step="1" value="100">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Desviación estándar (σ):</label>
+                        <input type="number" id="sigma-visual" step="1" value="15" min="1">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Mostrar regiones:</label>
+                    <select id="region-visual">
+                        <option value="ninguna">Sin regiones</option>
+                        <option value="1sigma">μ ± 1σ (68.27%)</option>
+                        <option value="2sigma">μ ± 2σ (95.45%)</option>
+                        <option value="3sigma">μ ± 3σ (99.73%)</option>
+                        <option value="custom">Región personalizada</option>
+                    </select>
+                </div>
+
+                <div id="custom-region" style="display: none;">
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>Límite inferior:</label>
+                            <input type="number" id="limite-inf" step="1" value="85">
+                        </div>
+                        <div class="input-group">
+                            <label>Límite superior:</label>
+                            <input type="number" id="limite-sup" step="1" value="115">
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="generarVisualizacion()">Generar Visualización</button>
+
+                <div style="margin-top: 15px;">
+                    <button class="example-btn" onclick="cargarVisual(1)">Perfil Estrecho</button>
+                    <button class="example-btn" onclick="cargarVisual(2)">Perfil Ancho</button>
+                    <button class="example-btn" onclick="cargarVisual(3)">Comparar σ</button>
+                </div>
+            </div>
+
+            <div class="canvas-container">
+                <canvas id="grafico-visual"></canvas>
+            </div>
+
+            <div id="estadisticas-visual"></div>
+        </div>
+
+        <!-- Tab 5: Ejemplos Resueltos -->
+        <div id="ejemplos" class="tab-content">
+            <h2 class="section-title">Ejemplos Resueltos - Biotecnología</h2>
+            
+            <div class="theory-section">
+                <h3>Ejemplo 1: Densidad Celular en Biorreactor</h3>
+                
+                <div class="biotech-box">
+                    <p><strong>Problema:</strong> En un cultivo de <em>E. coli</em> productora de insulina recombinante, la densidad óptica a 600 nm (DO₆₀₀) sigue una distribución normal con media μ = 3.5 y desviación estándar σ = 0.4. El protocolo establece que la cosecha debe realizarse cuando la DO₆₀₀ está entre 3.2 y 4.0.</p>
+                    <p><strong>Pregunta:</strong> ¿Cuál es la probabilidad de que un cultivo esté en el rango óptimo de cosecha?</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Paso 1: Identificar los parámetros</h4>
+                    <p>DO₆₀₀ \(\sim N(\mu = 3.5, \sigma = 0.4)\)</p>
+                    <p>Queremos calcular: \(P(3.2 < X < 4.0)\)</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Paso 2: Estandarizar los valores</h4>
+                    <p>Para \(a = 3.2\):</p>
+                    $$Z_1 = \frac{3.2 - 3.5}{0.4} = \frac{-0.3}{0.4} = -0.75$$
+                    
+                    <p>Para \(b = 4.0\):</p>
+                    $$Z_2 = \frac{4.0 - 3.5}{0.4} = \frac{0.5}{0.4} = 1.25$$
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Paso 3: Calcular probabilidades usando tabla Z</h4>
+                    <p>\(\Phi(-0.75) = 0.2266\)</p>
+                    <p>\(\Phi(1.25) = 0.8944\)</p>
+                    
+                    $$P(3.2 < X < 4.0) = \Phi(1.25) - \Phi(-0.75) = 0.8944 - 0.2266 = 0.6678$$
+                </div>
+
+                <div class="success-box">
+                    <h4>Conclusión</h4>
+                    <p><strong>Respuesta:</strong> Hay una probabilidad del <strong>66.78%</strong> de que el cultivo esté en el rango óptimo de cosecha.</p>
+                    <p><strong>Interpretación biotecnológica:</strong> Esto significa que aproximadamente 2 de cada 3 cultivos estarán en condiciones óptimas para la cosecha. Para mejorar este porcentaje, se podría ajustar el proceso para reducir σ (mayor control del proceso).</p>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Ejemplo 2: Control de Calidad de Anticuerpo Monoclonal</h3>
+                
+                <div class="biotech-box">
+                    <p><strong>Problema:</strong> Una empresa biotecnológica produce un anticuerpo monoclonal terapéutico. La concentración final sigue una distribución \(N(\mu = 5.2 \text{ mg/mL}, \sigma = 0.6 \text{ mg/mL})\). Las especificaciones de la FDA requieren que la concentración sea de al menos 4.5 mg/mL.</p>
+                    <p><strong>Pregunta:</strong> ¿Qué porcentaje de lotes cumple con las especificaciones?</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Paso 1: Plantear el problema</h4>
+                    <p>Concentración \(\sim N(\mu = 5.2, \sigma = 0.6)\)</p>
+                    <p>Queremos: \(P(X \geq 4.5)\)</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Paso 2: Estandarizar</h4>
+                    $$Z = \frac{4.5 - 5.2}{0.6} = \frac{-0.7}{0.6} = -1.17$$
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Paso 3: Calcular probabilidad</h4>
+                    $$P(X \geq 4.5) = P(Z \geq -1.17) = 1 - P(Z < -1.17)$$
+                    $$= 1 - \Phi(-1.17) = 1 - 0.1210 = 0.8790$$
+                </div>
+
+                <div class="success-box">
+                    <h4>Conclusión</h4>
+                    <p><strong>Respuesta:</strong> El <strong>87.90%</strong> de los lotes cumple con las especificaciones de la FDA.</p>
+                    <p><strong>Análisis:</strong> Esto significa que aproximadamente 12.1% de los lotes tendrán que ser descartados o reprocesados, lo que representa un costo significativo. La empresa podría considerar ajustar el proceso para aumentar μ o reducir σ.</p>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Ejemplo 3: Actividad Enzimática en Producción de Biocombustibles</h3>
+                
+                <div class="biotech-box">
+                    <p><strong>Problema:</strong> En la producción de bioetanol, se utiliza una celulasa con actividad que sigue \(N(\mu = 150 \text{ U/mL}, \sigma = 20 \text{ U/mL})\). Para que el proceso sea económicamente viable, la actividad debe ser superior a 120 U/mL.</p>
+                    <p><strong>Preguntas:</strong></p>
+                    <p>a) ¿Qué porcentaje de preparaciones tendrá actividad adecuada?</p>
+                    <p>b) ¿Cuál es la actividad mínima del 10% superior de las preparaciones?</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Parte a: Porcentaje con actividad adecuada</h4>
+                    <p><strong>Paso 1:</strong> Estandarizar</p>
+                    $$Z = \frac{120 - 150}{20} = \frac{-30}{20} = -1.5$$
+                    
+                    <p><strong>Paso 2:</strong> Calcular probabilidad</p>
+                    $$P(X > 120) = P(Z > -1.5) = 1 - \Phi(-1.5) = 1 - 0.0668 = 0.9332$$
+                    
+                    <p><strong>Respuesta a:</strong> El <strong>93.32%</strong> de las preparaciones tienen actividad adecuada.</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Parte b: Percentil 90 (10% superior)</h4>
+                    <p><strong>Paso 1:</strong> Encontrar Z para el percentil 90</p>
+                    <p>De la tabla Z: \(Z_{0.90} = 1.28\)</p>
+                    
+                    <p><strong>Paso 2:</strong> Desestandardizar</p>
+                    $$X = \mu + Z \cdot \sigma = 150 + 1.28 \times 20 = 150 + 25.6 = 175.6 \text{ U/mL}$$
+                    
+                    <p><strong>Respuesta b:</strong> El 10% superior de las preparaciones tiene actividad de al menos <strong>175.6 U/mL</strong>.</p>
+                </div>
+
+                <div class="success-box">
+                    <h4>Implicaciones Prácticas</h4>
+                    <p>🔹 El proceso tiene buen desempeño con 93.32% de cumplimiento</p>
+                    <p>🔹 Las preparaciones de alta calidad (percentil 90) pueden usarse para procesos que requieren mayor eficiencia</p>
+                    <p>🔹 El 6.68% de preparaciones deficientes podría mejorarse optimizando condiciones de producción</p>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Ejemplo 4: Tiempo de Fermentación en Producción de Antibióticos</h3>
+                
+                <div class="biotech-box">
+                    <p><strong>Problema:</strong> El tiempo de fermentación para alcanzar la concentración objetivo de penicilina sigue una distribución \(N(\mu = 72 \text{ horas}, \sigma = 6 \text{ horas})\). La planta opera en turnos de 8 horas.</p>
+                    <p><strong>Pregunta:</strong> ¿Cuál es la probabilidad de que una fermentación termine entre 66 y 78 horas (lo que permite una planificación eficiente)?</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Solución</h4>
+                    <p><strong>Paso 1:</strong> Estandarizar límites</p>
+                    $$Z_1 = \frac{66 - 72}{6} = -1.0$$
+                    $$Z_2 = \frac{78 - 72}{6} = 1.0$$
+                    
+                    <p><strong>Paso 2:</strong> Calcular probabilidad</p>
+                    $$P(66 < X < 78) = \Phi(1.0) - \Phi(-1.0) = 0.8413 - 0.1587 = 0.6826$$
+                </div>
+
+                <div class="success-box">
+                    <h4>Conclusión</h4>
+                    <p><strong>Resultado:</strong> El <strong>68.26%</strong> de las fermentaciones terminan en el rango de 66-78 horas.</p>
+                    <p><strong>Nota:</strong> Este valor corresponde exactamente a la regla empírica \(\mu \pm 1\sigma\), confirmando que el rango seleccionado es razonable para la planificación.</p>
+                </div>
+            </div>
+
+            <div class="theory-section">
+                <h3>Ejemplo 5: Diseño de Límites de Control</h3>
+                
+                <div class="biotech-box">
+                    <p><strong>Problema:</strong> En un proceso de purificación de proteínas, el porcentaje de pureza sigue \(N(\mu = 95\%, \sigma = 2\%)\). Diseñe límites de control que capturen el 99% de la producción normal.</p>
+                </div>
+
+                <div class="step-by-step">
+                    <h4>Solución</h4>
+                    <p><strong>Paso 1:</strong> Para capturar el 99% central, dejamos 0.5% en cada cola</p>
+                    <p>Percentil 0.005: \(Z = -2.576\)</p>
+                    <p>Percentil 0.995: \(Z = 2.576\)</p>
+                    
+                    <p><strong>Paso 2:</strong> Calcular límites</p>
+                    $$\text{Límite inferior} = 95 + (-2.576)(2) = 95 - 5.152 = 89.85\%$$
+                    $$\text{Límite superior} = 95 + (2.576)(2) = 95 + 5.152 = 100.15\%$$
+                    
+                    <p>Como la pureza no puede exceder 100%, el límite superior es 100%.</p>
+                </div>
+
+                <div class="success-box">
+                    <h4>Límites de Control</h4>
+                    <p><strong>Límite inferior:</strong> 89.85%</p>
+                    <p><strong>Límite superior:</strong> 100%</p>
+                    <p><strong>Interpretación:</strong> Cualquier lote con pureza inferior a 89.85% debe investigarse por posibles problemas en el proceso.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales para gráficos
+        let graficoNormal = null;
+        let graficoVisual = null;
+
+        // Gestión de tabs
+        function openTab(tabName) {
+            const contents = document.getElementsByClassName('tab-content');
+            const buttons = document.getElementsByClassName('tab-button');
+            
+            for (let content of contents) {
+                content.classList.remove('active');
+            }
+            
+            for (let button of buttons) {
+                button.classList.remove('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Actualizar formulario según tipo de cálculo
+        function actualizarFormulario() {
+            const tipo = document.getElementById('tipo-calculo').value;
+            const grupoA = document.getElementById('grupo-a');
+            const grupoB = document.getElementById('grupo-b');
+            const grupoPercentil = document.getElementById('grupo-percentil');
+            const labelA = document.getElementById('label-a');
+            
+            grupoA.style.display = 'none';
+            grupoB.style.display = 'none';
+            grupoPercentil.style.display = 'none';
+            
+            if (tipo === 'menor') {
+                grupoA.style.display = 'block';
+                labelA.textContent = 'Valor de a:';
+            } else if (tipo === 'mayor') {
+                grupoA.style.display = 'block';
+                labelA.textContent = 'Valor de a:';
+            } else if (tipo === 'entre') {
+                grupoA.style.display = 'block';
+                grupoB.style.display = 'block';
+                labelA.textContent = 'Valor de a (límite inferior):';
+            } else if (tipo === 'percentil') {
+                grupoPercentil.style.display = 'block';
+            }
+        }
+
+        // Función para calcular la CDF de la normal estándar
+        function normalCDF(z) {
+            const t = 1 / (1 + 0.2316419 * Math.abs(z));
+            const d = 0.3989423 * Math.exp(-z * z / 2);
+            const prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+            return z > 0 ? 1 - prob : prob;
+        }
+
+        // Función para calcular el inverso de la CDF (percentiles)
+        function normalInvCDF(p) {
+            // Aproximación de Beasley-Springer-Moro
+            const a = [2.50662823884, -18.61500062529, 41.39119773534, -25.44106049637];
+            const b = [-8.47351093090, 23.08336743743, -21.06224101826, 3.13082909833];
+            const c = [0.3374754822726147, 0.9761690190917186, 0.1607979714918209, 0.0276438810333863, 0.0038405729373609, 0.0003951896511919, 0.0000321767881768, 0.0000002888167364, 0.0000003960315187];
+            
+            if (p <= 0 || p >= 1) return NaN;
+            
+            const y = p - 0.5;
+            
+            if (Math.abs(y) < 0.42) {
+                const r = y * y;
+                return y * (((a[3] * r + a[2]) * r + a[1]) * r + a[0]) /
+                       ((((b[3] * r + b[2]) * r + b[1]) * r + b[0]) * r + 1);
+            }
+            
+            let r = p;
+            if (y > 0) r = 1 - p;
+            r = Math.log(-Math.log(r));
+            
+            const z = c[0] + r * (c[1] + r * (c[2] + r * (c[3] + r * (c[4] + r * (c[5] + r * (c[6] + r * (c[7] + r * c[8])))))));
+            
+            return y < 0 ? -z : z;
+        }
+
+        // Función para calcular PDF de la normal
+        function normalPDF(x, mu, sigma) {
+            const z = (x - mu) / sigma;
+            return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * z * z);
+        }
+
+        // Calcular probabilidad
+        function calcularProbabilidad() {
+            const mu = parseFloat(document.getElementById('mu').value);
+            const sigma = parseFloat(document.getElementById('sigma').value);
+            const tipo = document.getElementById('tipo-calculo').value;
+            
+            let resultado = '';
+            let probabilidad = 0;
+            let z1, z2, a, b;
+            
+            if (tipo === 'menor') {
+                a = parseFloat(document.getElementById('valor-a').value);
+                z1 = (a - mu) / sigma;
+                probabilidad = normalCDF(z1);
+                
+                resultado += `<h4>Cálculo: P(X < ${a})</h4>`;
+                resultado += `<div class="formula-box">`;
+                resultado += `<p><strong>Paso 1: Estandarizar</strong></p>`;
+                resultado += `$$Z = \\frac{${a} - ${mu}}{${sigma}} = ${z1.toFixed(4)}$$`;
+                resultado += `<p><strong>Paso 2: Calcular probabilidad</strong></p>`;
+                resultado += `$$P(X < ${a}) = \\Phi(${z1.toFixed(4)}) = ${probabilidad.toFixed(4)}$$`;
+                resultado += `</div>`;
+                
+            } else if (tipo === 'mayor') {
+                a = parseFloat(document.getElementById('valor-a').value);
+                z1 = (a - mu) / sigma;
+                probabilidad = 1 - normalCDF(z1);
+                
+                resultado += `<h4>Cálculo: P(X > ${a})</h4>`;
+                resultado += `<div class="formula-box">`;
+                resultado += `<p><strong>Paso 1: Estandarizar</strong></p>`;
+                resultado += `$$Z = \\frac{${a} - ${mu}}{${sigma}} = ${z1.toFixed(4)}$$`;
+                resultado += `<p><strong>Paso 2: Calcular probabilidad</strong></p>`;
+                resultado += `$$P(X > ${a}) = 1 - \\Phi(${z1.toFixed(4)}) = ${probabilidad.toFixed(4)}$$`;
+                resultado += `</div>`;
+                
+            } else if (tipo === 'entre') {
+                a = parseFloat(document.getElementById('valor-a').value);
+                b = parseFloat(document.getElementById('valor-b').value);
+                z1 = (a - mu) / sigma;
+                z2 = (b - mu) / sigma;
+                probabilidad = normalCDF(z2) - normalCDF(z1);
+                
+                resultado += `<h4>Cálculo: P(${a} < X < ${b})</h4>`;
+                resultado += `<div class="formula-box">`;
+                resultado += `<p><strong>Paso 1: Estandarizar límites</strong></p>`;
+                resultado += `$$Z_1 = \\frac{${a} - ${mu}}{${sigma}} = ${z1.toFixed(4)}$$`;
+                resultado += `$$Z_2 = \\frac{${b} - ${mu}}{${sigma}} = ${z2.toFixed(4)}$$`;
+                resultado += `<p><strong>Paso 2: Calcular probabilidad</strong></p>`;
+                resultado += `$$P(${a} < X < ${b}) = \\Phi(${z2.toFixed(4)}) - \\Phi(${z1.toFixed(4)}) = ${probabilidad.toFixed(4)}$$`;
+                resultado += `</div>`;
+                
+            } else if (tipo === 'percentil') {
+                let p = parseFloat(document.getElementById('percentil').value);
+                if (p > 1) p = p / 100; // Convertir de porcentaje a decimal
+                
+                const z = normalInvCDF(p);
+                const valor = mu + z * sigma;
+                
+                resultado += `<h4>Encontrar Percentil ${(p * 100).toFixed(2)}%</h4>`;
+                resultado += `<div class="formula-box">`;
+                resultado += `<p><strong>Paso 1: Encontrar Z del percentil</strong></p>`;
+                resultado += `$$Z_{${p.toFixed(4)}} = ${z.toFixed(4)}$$`;
+                resultado += `<p><strong>Paso 2: Desestandardizar</strong></p>`;
+                resultado += `$$X = \\mu + Z \\cdot \\sigma = ${mu} + ${z.toFixed(4)} \\times ${sigma} = ${valor.toFixed(4)}$$`;
+                resultado += `</div>`;
+                resultado += `<div class="probability-result">`;
+                resultado += `El percentil ${(p * 100).toFixed(2)}% es: ${valor.toFixed(4)}`;
+                resultado += `</div>`;
+                
+                // Generar gráfico para percentil
+                generarGraficoPercentil(mu, sigma, valor, p);
+                document.getElementById('grafico-container').style.display = 'block';
+                
+                document.getElementById('resultados-calc').innerHTML = resultado;
+                if (window.MathJax) MathJax.typesetPromise();
+                return;
+            }
+            
+            resultado += `<div class="probability-result">`;
+            resultado += `Probabilidad = ${probabilidad.toFixed(4)} = ${(probabilidad * 100).toFixed(2)}%`;
+            resultado += `</div>`;
+            
+            resultado += `<div class="stat-display">`;
+            resultado += `<div class="stat-item">`;
+            resultado += `<div class="label">Media (μ)</div>`;
+            resultado += `<div class="value">${mu}</div>`;
+            resultado += `</div>`;
+            resultado += `<div class="stat-item">`;
+            resultado += `<div class="label">Desv. Est. (σ)</div>`;
+            resultado += `<div class="value">${sigma}</div>`;
+            resultado += `</div>`;
+            resultado += `<div class="stat-item">`;
+            resultado += `<div class="label">Probabilidad</div>`;
+            resultado += `<div class="value">${(probabilidad * 100).toFixed(2)}%</div>`;
+            resultado += `</div>`;
+            resultado += `</div>`;
+            
+            document.getElementById('resultados-calc').innerHTML = resultado;
+            
+            // Generar gráfico
+            generarGrafico(mu, sigma, tipo, a, b);
+            document.getElementById('grafico-container').style.display = 'block';
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Generar gráfico
+        function generarGrafico(mu, sigma, tipo, a, b) {
+            const puntos = [];
+            const etiquetas = [];
+            const colores = [];
+            
+            const min = mu - 4 * sigma;
+            const max = mu + 4 * sigma;
+            const paso = (max - min) / 200;
+            
+            for (let x = min; x <= max; x += paso) {
+                etiquetas.push(x.toFixed(2));
+                const y = normalPDF(x, mu, sigma);
+                puntos.push(y);
+                
+                let enRegion = false;
+                if (tipo === 'menor') {
+                    enRegion = x <= a;
+                } else if (tipo === 'mayor') {
+                    enRegion = x >= a;
+                } else if (tipo === 'entre') {
+                    enRegion = x >= a && x <= b;
+                }
+                
+                colores.push(enRegion ? 'rgba(22, 160, 133, 0.6)' : 'rgba(52, 152, 219, 0.2)');
+            }
+            
+            if (graficoNormal) {
+                graficoNormal.destroy();
+            }
+            
+            const ctx = document.getElementById('grafico-normal').getContext('2d');
+            graficoNormal = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        label: `N(μ=${mu}, σ=${sigma})`,
+                        data: puntos,
+                        borderColor: 'rgba(22, 160, 133, 1)',
+                        backgroundColor: colores,
+                        fill: true,
+                        pointRadius: 0,
+                        borderWidth: 2,
+                        segment: {
+                            backgroundColor: ctx => colores[ctx.p0DataIndex]
+                        }
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribución Normal - Región Sombreada',
+                            font: { size: 16 }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Valor de X'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Densidad de probabilidad'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Generar gráfico para percentil
+        function generarGraficoPercentil(mu, sigma, valor, p) {
+            const puntos = [];
+            const etiquetas = [];
+            const colores = [];
+            
+            const min = mu - 4 * sigma;
+            const max = mu + 4 * sigma;
+            const paso = (max - min) / 200;
+            
+            for (let x = min; x <= max; x += paso) {
+                etiquetas.push(x.toFixed(2));
+                const y = normalPDF(x, mu, sigma);
+                puntos.push(y);
+                
+                const enRegion = x <= valor;
+                colores.push(enRegion ? 'rgba(22, 160, 133, 0.6)' : 'rgba(52, 152, 219, 0.2)');
+            }
+            
+            if (graficoNormal) {
+                graficoNormal.destroy();
+            }
+            
+            const ctx = document.getElementById('grafico-normal').getContext('2d');
+            graficoNormal = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        label: `N(μ=${mu}, σ=${sigma})`,
+                        data: puntos,
+                        borderColor: 'rgba(22, 160, 133, 1)',
+                        backgroundColor: 'rgba(22, 160, 133, 0.2)',
+                        fill: true,
+                        pointRadius: 0,
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: `Percentil ${(p * 100).toFixed(2)}% = ${valor.toFixed(2)}`,
+                            font: { size: 16 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Cargar ejemplos
+        function cargarEjemplo(num) {
+            if (num === 1) {
+                // Cultivo celular
+                document.getElementById('mu').value = 3.5;
+                document.getElementById('sigma').value = 0.4;
+                document.getElementById('tipo-calculo').value = 'entre';
+                actualizarFormulario();
+                document.getElementById('valor-a').value = 3.2;
+                document.getElementById('valor-b').value = 4.0;
+            } else if (num === 2) {
+                // Concentración proteína
+                document.getElementById('mu').value = 250;
+                document.getElementById('sigma').value = 20;
+                document.getElementById('tipo-calculo').value = 'mayor';
+                actualizarFormulario();
+                document.getElementById('valor-a').value = 240;
+            } else if (num === 3) {
+                // Actividad enzimática
+                document.getElementById('mu').value = 500;
+                document.getElementById('sigma').value = 50;
+                document.getElementById('tipo-calculo').value = 'mayor';
+                actualizarFormulario();
+                document.getElementById('valor-a').value = 450;
+            }
+        }
+
+        // Actualizar visualización según región
+        document.getElementById('region-visual').addEventListener('change', function() {
+            if (this.value === 'custom') {
+                document.getElementById('custom-region').style.display = 'block';
+            } else {
+                document.getElementById('custom-region').style.display = 'none';
+            }
+        });
+
+        // Generar visualización
+        function generarVisualizacion() {
+            const mu = parseFloat(document.getElementById('mu-visual').value);
+            const sigma = parseFloat(document.getElementById('sigma-visual').value);
+            const region = document.getElementById('region-visual').value;
+            
+            const puntos = [];
+            const etiquetas = [];
+            
+            const min = mu - 4 * sigma;
+            const max = mu + 4 * sigma;
+            const paso = (max - min) / 200;
+            
+            for (let x = min; x <= max; x += paso) {
+                etiquetas.push(x.toFixed(2));
+                const y = normalPDF(x, mu, sigma);
+                puntos.push(y);
+            }
+            
+            // Determinar región sombreada
+            let limInf, limSup, probabilidad;
+            
+            if (region === '1sigma') {
+                limInf = mu - sigma;
+                limSup = mu + sigma;
+                probabilidad = 0.6827;
+            } else if (region === '2sigma') {
+                limInf = mu - 2 * sigma;
+                limSup = mu + 2 * sigma;
+                probabilidad = 0.9545;
+            } else if (region === '3sigma') {
+                limInf = mu - 3 * sigma;
+                limSup = mu + 3 * sigma;
+                probabilidad = 0.9973;
+            } else if (region === 'custom') {
+                limInf = parseFloat(document.getElementById('limite-inf').value);
+                limSup = parseFloat(document.getElementById('limite-sup').value);
+                const z1 = (limInf - mu) / sigma;
+                const z2 = (limSup - mu) / sigma;
+                probabilidad = normalCDF(z2) - normalCDF(z1);
+            }
+            
+            if (graficoVisual) {
+                graficoVisual.destroy();
+            }
+            
+            const ctx = document.getElementById('grafico-visual').getContext('2d');
+            graficoVisual = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: etiquetas,
+                    datasets: [{
+                        label: `N(μ=${mu}, σ=${sigma})`,
+                        data: puntos,
+                        borderColor: 'rgba(22, 160, 133, 1)',
+                        backgroundColor: 'rgba(22, 160, 133, 0.2)',
+                        fill: true,
+                        pointRadius: 0,
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Visualización de la Distribución Normal',
+                            font: { size: 18 }
+                        },
+                        legend: {
+                            display: true
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Valor de X'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'f(x) - Densidad'
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Mostrar estadísticas
+            let stats = '<div class="result-box">';
+            stats += '<h4>Estadísticas de la Distribución</h4>';
+            stats += '<div class="stat-display">';
+            stats += `<div class="stat-item"><div class="label">Media (μ)</div><div class="value">${mu}</div></div>`;
+            stats += `<div class="stat-item"><div class="label">Desv. Est. (σ)</div><div class="value">${sigma}</div></div>`;
+            stats += `<div class="stat-item"><div class="label">Varianza (σ²)</div><div class="value">${(sigma * sigma).toFixed(2)}</div></div>`;
+            stats += '</div>';
+            
+            if (region !== 'ninguna') {
+                stats += `<div class="biotech-box" style="margin-top: 20px;">`;
+                stats += `<h4>Región Sombreada</h4>`;
+                stats += `<p><strong>Límite inferior:</strong> ${limInf.toFixed(2)}</p>`;
+                stats += `<p><strong>Límite superior:</strong> ${limSup.toFixed(2)}</p>`;
+                stats += `<p><strong>Probabilidad en la región:</strong> ${(probabilidad * 100).toFixed(2)}%</p>`;
+                stats += `</div>`;
+            }
+            
+            stats += '</div>';
+            
+            document.getElementById('estadisticas-visual').innerHTML = stats;
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Cargar visualizaciones predefinidas
+        function cargarVisual(num) {
+            if (num === 1) {
+                document.getElementById('mu-visual').value = 100;
+                document.getElementById('sigma-visual').value = 5;
+                document.getElementById('region-visual').value = '2sigma';
+            } else if (num === 2) {
+                document.getElementById('mu-visual').value = 100;
+                document.getElementById('sigma-visual').value = 20;
+                document.getElementById('region-visual').value = '1sigma';
+            } else if (num === 3) {
+                document.getElementById('mu-visual').value = 50;
+                document.getElementById('sigma-visual').value = 10;
+                document.getElementById('region-visual').value = '3sigma';
+            }
+            generarVisualizacion();
+        }
+
+        // Inicializar
+        window.addEventListener('load', function() {
+            actualizarFormulario();
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        });
+    </script>
+</body>
+</html>
+
